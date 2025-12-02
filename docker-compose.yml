@@ -1,0 +1,44 @@
+version: '3.8' # Use a recent version of the Compose specification
+
+services:
+  # ------------------------------------
+  # 1. PostgreSQL Database Service
+  # ------------------------------------
+  db:
+    image: postgres:15-alpine # Using the lightweight 'alpine' variant
+    container_name: order_db_container
+    restart: always # Always restart if it fails or the system reboots
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: order_db
+    ports:
+      # Map the container port 5432 to host port 5432 (for you to connect with tools like DBeaver)
+      - "5432:5432"
+    volumes:
+      # Define a named volume for persistent storage (crucial for data safety)
+      - postgres_data:/var/lib/postgresql/data
+
+  # ------------------------------------
+  # 2. Spring Boot Application Service
+  # ------------------------------------
+  app:
+    # Build the image using the Dockerfile located in the current directory ('.')
+    build: .
+    container_name: order_app_container
+    ports:
+      # Map the container port 8080 to host port 8080 (for you to access the API)
+      - "8080:8080"
+    # CRITICAL: This ensures the app doesn't start until the 'db' container is running
+    depends_on:
+      - db
+    environment:
+      # ⚠️ FIXING THE LOCALHOST ERROR:
+      # The hostname is the service name 'db', not 'localhost'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/order_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+
+# Define the named volume (physical storage on your host machine)
+volumes:
+  postgres_data:

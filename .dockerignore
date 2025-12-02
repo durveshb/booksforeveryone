@@ -1,0 +1,11 @@
+# Ignore build outputs
+target/
+
+# Ignore Docker files/directories
+Dockerfile
+.dockerignore
+
+# Ignore IDE and OS files
+.idea
+*.iml
+.DS_Store
